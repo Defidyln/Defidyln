@@ -1,13 +1,176 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Site</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>SONIC WORLDS</title>
+  <link rel="stylesheet" href="styles/styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
 <body>
-    hello world!
-    nice
+
+  <!-- Three.js renders onto this canvas -->
+  <canvas id="canvas"></canvas>
+
+  <!-- Full UI overlay (pointer-events: none by default, enabled on children that need it) -->
+  <div class="ui" id="ui">
+
+    <!-- ── Header ─────────────────────────────────────── -->
+    <header class="header">
+      <div class="logo">
+        <svg class="logo-hex" viewBox="0 0 32 32" fill="none">
+          <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" stroke="currentColor" stroke-width="1.5"/>
+          <polygon points="16,8 22,11.5 22,18.5 16,22 10,18.5 10,11.5" fill="currentColor" opacity="0.4"/>
+        </svg>
+        SONIC WORLDS
+      </div>
+      <div class="theme-badge" id="theme-badge">Cyber World</div>
+    </header>
+
+    <!-- ── Audio Meters (left side) ───────────────────── -->
+    <div class="meters" id="meters">
+      <div class="bpm-ring">
+        <svg viewBox="0 0 72 72" fill="none">
+          <circle class="bpm-track" cx="36" cy="36" r="28" stroke-width="3"/>
+          <circle class="bpm-arc" id="bpm-arc" cx="36" cy="36" r="28"
+                  stroke-width="3"
+                  stroke-dasharray="175.9"
+                  stroke-dashoffset="175.9"
+                  stroke-linecap="round"
+                  transform="rotate(-90 36 36)"/>
+        </svg>
+        <div class="bpm-inner">
+          <span class="bpm-value" id="bpm-value">--</span>
+          <span class="bpm-label">BPM</span>
+        </div>
+      </div>
+
+      <div class="meter-col">
+        <div class="meter-item">
+          <div class="meter-track">
+            <div class="meter-fill" id="meter-bass" style="--clr: var(--accent)"></div>
+          </div>
+          <span class="meter-lbl">B</span>
+        </div>
+        <div class="meter-item">
+          <div class="meter-track">
+            <div class="meter-fill" id="meter-mid" style="--clr: var(--accent-2)"></div>
+          </div>
+          <span class="meter-lbl">M</span>
+        </div>
+        <div class="meter-item">
+          <div class="meter-track">
+            <div class="meter-fill" id="meter-high" style="--clr: #fff"></div>
+          </div>
+          <span class="meter-lbl">H</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Bottom Controls ────────────────────────────── -->
+    <div class="controls">
+
+      <!-- Theme Selector -->
+      <div class="theme-selector" id="theme-selector" role="tablist">
+        <button class="theme-btn active" data-theme="cyber" role="tab" aria-selected="true">
+          <span class="theme-icon">⚡</span>
+          <span class="theme-name">Cyber</span>
+        </button>
+        <button class="theme-btn" data-theme="jungle" role="tab" aria-selected="false">
+          <span class="theme-icon">🌿</span>
+          <span class="theme-name">Jungle</span>
+        </button>
+        <button class="theme-btn" data-theme="dreamscape" role="tab" aria-selected="false">
+          <span class="theme-icon">💫</span>
+          <span class="theme-name">Dream</span>
+        </button>
+        <button class="theme-btn" data-theme="y2k" role="tab" aria-selected="false">
+          <span class="theme-icon">💾</span>
+          <span class="theme-name">Y2K</span>
+        </button>
+        <button class="theme-btn" data-theme="xeltrex" role="tab" aria-selected="false">
+          <span class="theme-icon">🔮</span>
+          <span class="theme-name">Xeltrex</span>
+        </button>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-bar">
+        <button class="action-btn" id="export-btn" disabled title="Export last clip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Export</span>
+        </button>
+
+        <button class="mic-btn" id="mic-btn" aria-label="Start microphone">
+          <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+            <path d="M19 10v2a7 7 0 01-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+          <div class="mic-ripple"></div>
+        </button>
+
+        <button class="action-btn" id="record-btn" title="Record 15-second clip">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="12" r="7"/>
+          </svg>
+          <span>Record</span>
+        </button>
+      </div>
+
+    </div>
+  </div><!-- /ui -->
+
+  <!-- Recording indicator badge -->
+  <div class="rec-badge" id="rec-badge" hidden>
+    <span class="rec-dot"></span>REC
+    <span class="rec-timer" id="rec-timer">0:15</span>
+  </div>
+
+  <!-- Beat flash overlay -->
+  <div class="beat-flash" id="beat-flash"></div>
+
+  <!-- Permission / Welcome Screen -->
+  <div class="splash" id="splash">
+    <div class="splash-card">
+      <div class="splash-orb">
+        <svg viewBox="0 0 80 80" fill="none">
+          <polygon points="40,5 70,22 70,58 40,75 10,58 10,22" stroke="white" stroke-width="2" opacity="0.6"/>
+          <polygon points="40,18 58,28 58,52 40,62 22,52 22,28" stroke="white" stroke-width="1.5" opacity="0.4"/>
+          <circle cx="40" cy="40" r="8" fill="white" opacity="0.8"/>
+        </svg>
+      </div>
+      <h1 class="splash-title">SONIC WORLDS</h1>
+      <p class="splash-sub">Transforms music into reactive<br>visual worlds in real time</p>
+
+      <ul class="feature-list">
+        <li><span class="feat-icon">🎵</span> Bass detection &amp; BPM tracking</li>
+        <li><span class="feat-icon">🌐</span> 5 immersive visual themes</li>
+        <li><span class="feat-icon">📱</span> Export clips for TikTok &amp; Reels</li>
+      </ul>
+
+      <button class="splash-btn" id="splash-btn">Tap to Begin</button>
+      <p class="splash-note">Microphone permission required</p>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>
