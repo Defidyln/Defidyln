@@ -1,13 +1,688 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Site</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xeltrex Studio OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/styles.css" />
 </head>
 <body>
-    hello world!
-    nice
+
+<!-- ══════════════════════════════════════════════════════════
+     TOP BAR
+══════════════════════════════════════════════════════════ -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="logo">
+      <div class="logo-mark">X</div>
+      <div>
+        <div class="logo-title">Xeltrex</div>
+        <div class="logo-sub">Studio OS · Bass Edition</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="topbar-center">
+    <div class="context-pill" id="pillBpm">
+      <span class="pill-label">BPM</span>
+      <span class="pill-value" id="topBpm">—</span>
+    </div>
+    <div class="context-pill" id="pillKey">
+      <span class="pill-label">KEY</span>
+      <span class="pill-value" id="topKey">—</span>
+    </div>
+    <div class="context-pill" id="pillEnergy">
+      <span class="pill-label">ENERGY</span>
+      <div class="energy-bars" id="topEnergy">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+    <div class="context-pill playstate-pill">
+      <div class="play-dot" id="playDot"></div>
+      <span id="playLabel">Stopped</span>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="osc-badge" id="oscBadge">
+      <div class="osc-dot"></div>
+      <span id="oscLabel">Simulating</span>
+    </div>
+    <button class="icon-btn" id="settingsBtn" title="Settings">⚙</button>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════
+     WORKSPACE
+══════════════════════════════════════════════════════════ -->
+<div class="workspace">
+
+  <!-- ── LEFT SIDEBAR ──────────────────────────────────────── -->
+  <nav class="sidebar">
+    <div class="sidebar-zones">
+      <button class="zone-btn active" data-view="session" title="Session">
+        <span class="zone-icon">⚡</span>
+        <span class="zone-label">Session</span>
+      </button>
+      <button class="zone-btn" data-view="fix" title="Fix">
+        <span class="zone-icon">🔧</span>
+        <span class="zone-label">Fix</span>
+      </button>
+      <button class="zone-btn" data-view="arrange" title="Arrangement">
+        <span class="zone-icon">📐</span>
+        <span class="zone-label">Arrange</span>
+      </button>
+      <button class="zone-btn" data-view="sounds" title="Sound Design">
+        <span class="zone-icon">🎛️</span>
+        <span class="zone-label">Sounds</span>
+      </button>
+      <button class="zone-btn" data-view="ideas" title="Ideas">
+        <span class="zone-icon">💡</span>
+        <span class="zone-label">Ideas</span>
+      </button>
+      <button class="zone-btn" data-view="export" title="Export">
+        <span class="zone-icon">📦</span>
+        <span class="zone-label">Export</span>
+      </button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="session-timer-wrap">
+        <div class="pill-label">SESSION</div>
+        <div class="session-timer" id="sidebarTimer">00:00</div>
+      </div>
+      <button class="zone-btn" id="focusBtn" title="Focus Mode (F)">
+        <span class="zone-icon">🎯</span>
+        <span class="zone-label">Focus</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── CENTER PANEL ──────────────────────────────────────── -->
+  <main class="center">
+
+    <!-- ── VIEW: SESSION ─────────────── -->
+    <div class="view active" id="view-session">
+
+      <!-- No goal state -->
+      <div id="goalSetup" class="goal-setup">
+        <div class="mission-header">
+          <div class="mission-eyebrow">WHAT'S THE MISSION?</div>
+          <div class="mission-tagline">Set a goal → get one move at a time</div>
+        </div>
+
+        <div class="goal-input-wrap">
+          <textarea
+            id="goalInput"
+            class="goal-input"
+            placeholder="e.g. Make my drop hit harder, Fix the muddy low end, Get the bass sitting right…"
+            rows="2"
+          ></textarea>
+          <button class="btn btn-primary" id="setGoalBtn">Generate next move →</button>
+        </div>
+
+        <div class="quick-goals">
+          <div class="quick-goals-label">QUICK GOALS</div>
+          <div class="quick-goals-grid">
+            <button class="quick-goal-btn" data-goal="Make my drop hit harder">⚡ Drop hits harder</button>
+            <button class="quick-goal-btn" data-goal="Make my bass bigger">🔊 Bigger bass</button>
+            <button class="quick-goal-btn" data-goal="Fix the muddy low end">🌊 Clear the mud</button>
+            <button class="quick-goal-btn" data-goal="Make the bass not hitting">💥 Bass not hitting</button>
+            <button class="quick-goal-btn" data-goal="Strengthen the drums">🥁 Stronger drums</button>
+            <button class="quick-goal-btn" data-goal="Make it more emotional">💜 More emotional</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active step mode -->
+      <div id="stepMode" class="step-mode hidden">
+
+        <div class="step-header">
+          <button class="back-btn" id="backToGoalBtn">← New mission</button>
+          <div class="step-goal-display">
+            <span class="step-goal-icon" id="stepGoalIcon">⚡</span>
+            <span id="stepGoalTitle">Goal title</span>
+          </div>
+          <div class="step-counter">
+            <span id="stepCurrent">1</span> <span class="step-sep">/</span> <span id="stepTotal">5</span>
+          </div>
+        </div>
+
+        <!-- THE MAIN STEP CARD -->
+        <div class="step-card" id="stepCard">
+          <div class="step-card-number" id="stepCardNumber">STEP 1</div>
+          <div class="step-card-action" id="stepCardAction">Action title</div>
+          <div class="step-card-detail" id="stepCardDetail">Detail text</div>
+
+          <div class="step-ableton-block" id="stepAbletonBlock">
+            <div class="ableton-label">
+              <span class="ableton-dot"></span> ABLETON
+            </div>
+            <div class="step-ableton-text" id="stepAbletonText"></div>
+          </div>
+
+          <div class="step-why-block" id="stepWhyBlock">
+            <span class="why-label">WHY</span>
+            <span class="step-why-text" id="stepWhyText"></span>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="step-progress-wrap">
+          <div class="step-progress-bar">
+            <div class="step-progress-fill" id="stepProgressFill"></div>
+          </div>
+        </div>
+
+        <!-- Step actions -->
+        <div class="step-actions">
+          <button class="btn btn-ghost" id="prevStepBtn" disabled>← Back</button>
+          <button class="btn btn-primary" id="nextStepBtn">Done → Next step</button>
+        </div>
+
+        <!-- Upcoming steps -->
+        <div class="upcoming-steps" id="upcomingSteps">
+          <div class="upcoming-label">COMING UP</div>
+          <div class="upcoming-list" id="upcomingList"></div>
+        </div>
+
+        <!-- Sequence complete state -->
+        <div class="sequence-complete hidden" id="sequenceComplete">
+          <div class="complete-icon">✅</div>
+          <div class="complete-title">Mission complete</div>
+          <div class="complete-sub">How does it sound? Set a new goal or switch to Fix mode if something's still off.</div>
+          <div class="complete-actions">
+            <button class="btn btn-primary" id="newMissionBtn">New mission</button>
+            <button class="btn btn-ghost" data-view="fix">Switch to Fix →</button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ── VIEW: FIX ──────────────────── -->
+    <div class="view hidden" id="view-fix">
+      <div class="view-header">
+        <div class="view-eyebrow">FIX MODE</div>
+        <div class="view-title">What sounds wrong?</div>
+        <div class="view-sub">Pick the symptom → get the fix, one step at a time</div>
+      </div>
+
+      <div class="fix-grid">
+        <button class="fix-card" data-fix="muddy">
+          <span class="fix-icon">🌊</span>
+          <span class="fix-name">Muddy</span>
+          <span class="fix-desc">Low end is cloudy, no definition</span>
+        </button>
+        <button class="fix-card" data-fix="tooQuiet">
+          <span class="fix-icon">📊</span>
+          <span class="fix-name">Too quiet</span>
+          <span class="fix-desc">Track isn't hitting loud enough</span>
+        </button>
+        <button class="fix-card" data-fix="harsh">
+          <span class="fix-icon">🔇</span>
+          <span class="fix-name">Harsh</span>
+          <span class="fix-desc">Ear fatigue, sibilance, grating highs</span>
+        </button>
+        <button class="fix-card" data-fix="boringDrop">
+          <span class="fix-icon">😴</span>
+          <span class="fix-name">Boring drop</span>
+          <span class="fix-desc">Doesn't hit hard, no impact</span>
+        </button>
+        <button class="fix-card" data-fix="weakDrums">
+          <span class="fix-icon">🥁</span>
+          <span class="fix-name">Weak drums</span>
+          <span class="fix-desc">Kick has no punch, drums buried</span>
+        </button>
+        <button class="fix-card" data-fix="bassNotHitting">
+          <span class="fix-icon">💥</span>
+          <span class="fix-name">Bass not hitting</span>
+          <span class="fix-desc">Sub feels thin, no weight</span>
+        </button>
+      </div>
+
+      <!-- Fix step mode (reuses step UI, injected here) -->
+      <div id="fixStepContainer" class="hidden"></div>
+    </div>
+
+    <!-- ── VIEW: ARRANGE ──────────────── -->
+    <div class="view hidden" id="view-arrange">
+      <div class="view-header">
+        <div class="view-eyebrow">ARRANGEMENT MAP</div>
+        <div class="view-title">Energy curve</div>
+        <div class="view-sub">Map your track structure — drag to reorder, click to edit</div>
+      </div>
+
+      <div class="arrange-sections" id="arrangeSections">
+        <!-- Sections injected by JS -->
+      </div>
+
+      <div class="arrange-add">
+        <button class="add-section-btn" data-section="Intro">+ Intro</button>
+        <button class="add-section-btn" data-section="Build">+ Build</button>
+        <button class="add-section-btn" data-section="Drop">+ Drop</button>
+        <button class="add-section-btn" data-section="Break">+ Break</button>
+        <button class="add-section-btn" data-section="Second Drop">+ 2nd Drop</button>
+        <button class="add-section-btn" data-section="Outro">+ Outro</button>
+        <button class="add-section-btn" data-section="Verse">+ Verse</button>
+        <button class="add-section-btn" data-section="Custom">+ Custom…</button>
+      </div>
+
+      <div class="arrange-tips">
+        <div class="arrange-tip-card">
+          <span class="arrange-tip-icon">⚡</span>
+          <div>
+            <strong>Drop tip:</strong> Include 1–2 bars of total silence before the drop. It's the most underused tool in bass music.
+          </div>
+        </div>
+        <div class="arrange-tip-card">
+          <span class="arrange-tip-icon">🌊</span>
+          <div>
+            <strong>Build tip:</strong> A good build strips elements away, not adds them. Go from full → sparse → silence → drop.
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-ghost btn-sm" id="clearArrangeBtn">Clear map</button>
+    </div>
+
+    <!-- ── VIEW: SOUNDS ──────────────── -->
+    <div class="view hidden" id="view-sounds">
+      <div class="view-header">
+        <div class="view-eyebrow">PRESET RECIPE CARDS</div>
+        <div class="view-title">Build it from scratch</div>
+        <div class="view-sub">Step-by-step signal chains for bass music</div>
+      </div>
+
+      <div class="recipe-grid" id="recipeGrid">
+        <div class="recipe-card" data-recipe="emotionalDubstep">
+          <div class="recipe-tag">DUBSTEP</div>
+          <div class="recipe-title">Emotional Dubstep Bass</div>
+          <div class="recipe-desc">Detuned saws, filter envelope, pre-delay reverb, subtle bitcrushing</div>
+          <div class="recipe-meta">5 steps · Intermediate</div>
+        </div>
+        <div class="recipe-card" data-recipe="riddimMidBass">
+          <div class="recipe-tag">RIDDIM</div>
+          <div class="recipe-title">Riddim Mid-Bass Setup</div>
+          <div class="recipe-desc">Aggressive distortion, sidechained sub, tight reverb, hard clip</div>
+          <div class="recipe-meta">4 steps · Beginner</div>
+        </div>
+        <div class="recipe-card" data-recipe="neuroChain">
+          <div class="recipe-tag">NEUROFUNK</div>
+          <div class="recipe-title">Neuro DnB Chain</div>
+          <div class="recipe-desc">Formant shifting, multiband dist, stereo widening on mids only</div>
+          <div class="recipe-meta">5 steps · Advanced</div>
+        </div>
+        <div class="recipe-card" data-recipe="bassHousePump">
+          <div class="recipe-tag">BASS HOUSE</div>
+          <div class="recipe-title">Bass House Pump</div>
+          <div class="recipe-desc">Volume sidechain, 808 layering, distorted mid, gritty filter</div>
+          <div class="recipe-meta">4 steps · Intermediate</div>
+        </div>
+        <div class="recipe-card" data-recipe="halfTimeSub">
+          <div class="recipe-tag">HALFTIME</div>
+          <div class="recipe-title">Halftime Sub Design</div>
+          <div class="recipe-desc">Clean sine sub, parallel saturation, long release sidechain</div>
+          <div class="recipe-meta">4 steps · Beginner</div>
+        </div>
+        <div class="recipe-card" data-recipe="biggerBass">
+          <div class="recipe-tag">GENERAL</div>
+          <div class="recipe-title">Make Any Bass Bigger</div>
+          <div class="recipe-desc">Sub layering, harmonic saturation, sidechain, stereo width</div>
+          <div class="recipe-meta">4 steps · Beginner</div>
+        </div>
+      </div>
+
+      <!-- Recipe step viewer (injected) -->
+      <div id="recipeStepContainer" class="hidden"></div>
+    </div>
+
+    <!-- ── VIEW: IDEAS ───────────────── -->
+    <div class="view hidden" id="view-ideas">
+      <div class="view-header">
+        <div class="view-eyebrow">IDEA MODE</div>
+        <div class="view-title">What are we making?</div>
+        <div class="view-sub">Lock in the concept before you open a single plugin</div>
+      </div>
+
+      <div class="idea-form">
+        <div class="idea-row">
+          <div class="idea-field">
+            <label class="idea-label">GENRE</label>
+            <div class="tag-selector" id="genreSelector">
+              <button class="tag-opt active" data-group="genre">Dubstep</button>
+              <button class="tag-opt" data-group="genre">Riddim</button>
+              <button class="tag-opt" data-group="genre">DnB</button>
+              <button class="tag-opt" data-group="genre">Halftime</button>
+              <button class="tag-opt" data-group="genre">Bass House</button>
+              <button class="tag-opt" data-group="genre">Neurofunk</button>
+              <button class="tag-opt" data-group="genre">Future Bass</button>
+              <button class="tag-opt" data-group="genre">UK Garage</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="idea-row">
+          <div class="idea-field">
+            <label class="idea-label">VIBE</label>
+            <div class="tag-selector" id="vibeSelector">
+              <button class="tag-opt active" data-group="vibe">Dark</button>
+              <button class="tag-opt" data-group="vibe">Euphoric</button>
+              <button class="tag-opt" data-group="vibe">Aggressive</button>
+              <button class="tag-opt" data-group="vibe">Emotional</button>
+              <button class="tag-opt" data-group="vibe">Minimal</button>
+              <button class="tag-opt" data-group="vibe">Chaotic</button>
+              <button class="tag-opt" data-group="vibe">Cinematic</button>
+              <button class="tag-opt" data-group="vibe">Groovy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="idea-row two-col">
+          <div class="idea-field">
+            <label class="idea-label">DROP TYPE</label>
+            <div class="tag-selector" id="dropSelector">
+              <button class="tag-opt active" data-group="drop">Filthy</button>
+              <button class="tag-opt" data-group="drop">Melodic</button>
+              <button class="tag-opt" data-group="drop">Half-time</button>
+              <button class="tag-opt" data-group="drop">Minimalist</button>
+              <button class="tag-opt" data-group="drop">Chaotic</button>
+            </div>
+          </div>
+          <div class="idea-field">
+            <label class="idea-label">ENERGY LEVEL</label>
+            <div class="energy-slider-wrap">
+              <input type="range" id="energySlider" min="1" max="10" value="7" class="energy-slider" />
+              <span class="energy-value" id="energyValue">7</span>
+              <span class="energy-desc" id="energyDesc">High energy</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="idea-row">
+          <div class="idea-field">
+            <label class="idea-label">REFERENCE TRACK</label>
+            <input type="text" id="referenceInput" class="idea-text-input" placeholder="Artist - Track (what vibe are you shooting for?)" />
+          </div>
+        </div>
+
+        <div class="idea-row">
+          <div class="idea-field">
+            <label class="idea-label">SESSION GOAL</label>
+            <input type="text" id="sessionGoalInput" class="idea-text-input" placeholder="What are you finishing today? (one sentence)" />
+          </div>
+        </div>
+
+        <div class="idea-actions">
+          <button class="btn btn-primary btn-large" id="lockIdeaBtn">🔒 Lock this idea</button>
+          <button class="btn btn-ghost" id="loadIdeaBtn">Load saved idea</button>
+        </div>
+
+        <div class="locked-idea hidden" id="lockedIdea">
+          <div class="locked-header">
+            <span class="locked-icon">🔒</span>
+            <span>Idea locked</span>
+          </div>
+          <div class="locked-content" id="lockedContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VIEW: EXPORT ──────────────── -->
+    <div class="view hidden" id="view-export">
+      <div class="view-header">
+        <div class="view-eyebrow">EXPORT CHECKLIST</div>
+        <div class="view-title">Before you bounce</div>
+        <div class="view-sub">Bass music delivery quality control</div>
+      </div>
+
+      <div class="export-format-row">
+        <div class="idea-label">DELIVERY FORMAT</div>
+        <div class="tag-selector">
+          <button class="tag-opt active" data-group="format">Club WAV</button>
+          <button class="tag-opt" data-group="format">Streaming</button>
+          <button class="tag-opt" data-group="format">Stems</button>
+          <button class="tag-opt" data-group="format">Demo</button>
+        </div>
+      </div>
+
+      <ul class="export-checklist" id="exportChecklist">
+        <li class="export-item" data-id="ex-mono">
+          <button class="check-btn"></button>
+          <div class="check-content">
+            <span class="check-title">Sub bass is 100% mono</span>
+            <span class="check-hint">Utility → Width: 0% on sub channel</span>
+          </div>
+        </li>
+        <li class="export-item" data-id="ex-key">
+          <button class="check-btn"></button>
+          <div class="check-content">
+            <span class="check-title">Kick and sub are in the same key</span>
+            <span class="check-hint">Use Tuner on kick, match to sub root note</span>
+          </div>
+        </li>
+        <li class="export-item" data-id="ex-sidechain">
+          <button class="check-btn"></button>
+          <div class="check-content">
+            <span class="check-title">Sidechain is set up and pumping</span>
+            <span class="check-hint">Sub should dip visibly on every kick hit</span>
+          </div>
+        </li>
+        <li class="export-item" data-id="ex-hpf">
+          <button class="check-btn"></button>
+          <div class="check-content">
+            <span class="check-title">High-pass on all non-bass tracks</span>
+            <span class="check-hint">150–300 Hz on synths, pads, FX, leads</span>
+          </div>
+        </li>
+        <li class="export-item" data-id="ex-monocheck">
+          <button class="check-btn"></button>
+          <div class="check-content">
+            <span class="check-title">Mono compatibility check passed</span>
+            <span class="check-hint">Toggle mono on master — sub shouldn't disappear</span>
+          </div>
+        </li>
+        <li class="export-item" data-id="ex-limiter">
+          <button class="check-btn"></button>
+          <div class="check-content">
+            <span class="check-title">Master limiter ceiling set</span>
+            <span class="check-hint">Club WAV: -0.1 dBTP · Streaming: -1 dBTP</span>
+          </div>
+        </li>
+        <li class="export-item" data-id="ex-lufs">
+          <button class="check-btn"></button>
+          <div class="check-content">
+            <span class="check-title">LUFS target confirmed</span>
+            <span class="check-hint">Club WAV: -6 to -8 LUFS · Streaming: -14 LUFS</span>
+          </div>
+        </li>
+        <li class="export-item" data-id="ex-reference">
+          <button class="check-btn"></button>
+          <div class="check-content">
+            <span class="check-title">A/B'd against reference at matched loudness</span>
+            <span class="check-hint">Volume-match first, then compare</span>
+          </div>
+        </li>
+        <li class="export-item" data-id="ex-lowcut">
+          <button class="check-btn"></button>
+          <div class="check-content">
+            <span class="check-title">Sub cut below 30 Hz on master</span>
+            <span class="check-hint">Inaudible energy wastes headroom and can damage subs</span>
+          </div>
+        </li>
+        <li class="export-item" data-id="ex-ears">
+          <button class="check-btn"></button>
+          <div class="check-content">
+            <span class="check-title">Ear break taken before final listen</span>
+            <span class="check-hint">Step away 15 min minimum — your ears lie when tired</span>
+          </div>
+        </li>
+        <li class="export-item" data-id="ex-stems">
+          <button class="check-btn"></button>
+          <div class="check-content">
+            <span class="check-title">Stems exported (optional but recommended)</span>
+            <span class="check-hint">Drums / Sub / Bass / Synths / FX — gives DJs flexibility</span>
+          </div>
+        </li>
+      </ul>
+
+      <div class="export-progress">
+        <div class="export-progress-bar">
+          <div class="export-progress-fill" id="exportFill"></div>
+        </div>
+        <span id="exportCount">0 / 11 done</span>
+        <button class="btn btn-ghost btn-sm" id="resetExportBtn">Reset</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── RIGHT PANEL ───────────────────────────────────────── -->
+  <aside class="right-panel">
+
+    <!-- Current Goal -->
+    <div class="rp-section" id="rpGoalSection">
+      <div class="rp-label">MISSION</div>
+      <div class="rp-goal-display" id="rpGoalDisplay">No mission set</div>
+    </div>
+
+    <!-- BPM / Key / Chaos / Emotion -->
+    <div class="rp-section">
+      <div class="rp-label">PROJECT</div>
+      <div class="rp-project-grid">
+        <div class="rp-field">
+          <span class="rp-field-label">BPM</span>
+          <input type="text" id="rpBpm" class="rp-field-input" placeholder="140" maxlength="5" />
+        </div>
+        <div class="rp-field">
+          <span class="rp-field-label">KEY</span>
+          <input type="text" id="rpKey" class="rp-field-input" placeholder="F min" maxlength="8" />
+        </div>
+      </div>
+
+      <div class="rp-slider-row">
+        <span class="rp-slider-label">CHAOS</span>
+        <input type="range" id="chaosSlider" min="1" max="10" value="5" class="rp-slider" />
+        <span class="rp-slider-val" id="chaosVal">5</span>
+      </div>
+      <div class="rp-slider-row">
+        <span class="rp-slider-label">EMOTION</span>
+        <input type="range" id="emotionSlider" min="1" max="10" value="5" class="rp-slider" />
+        <span class="rp-slider-val" id="emotionVal">5</span>
+      </div>
+    </div>
+
+    <!-- Track Health -->
+    <div class="rp-section rp-health">
+      <div class="rp-label-row">
+        <div class="rp-label">TRACK HEALTH</div>
+        <button class="icon-btn-sm" id="clearClipsBtn" title="Clear all clip latches">✕</button>
+      </div>
+      <div class="health-master">
+        <div class="health-track-name">Master</div>
+        <div class="health-meter-wrap">
+          <div class="health-meter">
+            <div class="health-fill" id="healthFillMaster"></div>
+          </div>
+          <span class="health-db" id="healthDbMaster">—</span>
+        </div>
+        <div class="health-clip" id="healthClipMaster" title="Clip latch">!</div>
+      </div>
+      <div class="health-tracks" id="healthTracks">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Live Alerts -->
+    <div class="rp-section rp-alerts-section">
+      <div class="rp-label-row">
+        <div class="rp-label">ALERTS <span class="rp-alert-badge hidden" id="rpAlertBadge">0</span></div>
+        <button class="icon-btn-sm" id="rpClearAlertsBtn">✕</button>
+      </div>
+      <div class="rp-alerts-feed" id="rpAlertsFeed">
+        <div class="rp-alerts-empty">All clear ✅</div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="rp-section rp-notes">
+      <div class="rp-label">NOTES</div>
+      <textarea id="rpNotes" class="rp-notes-input" placeholder="Before / after notes, ideas, things to try…"></textarea>
+    </div>
+
+    <!-- Pomodoro (compact) -->
+    <div class="rp-section rp-pomo">
+      <div class="rp-label-row">
+        <div class="rp-label">FOCUS TIMER <span class="pomo-phase-tag" id="rpPomoPhase">OFF</span></div>
+      </div>
+      <div class="pomo-compact">
+        <div class="pomo-compact-time" id="rpPomoTime">25:00</div>
+        <div class="pomo-compact-controls">
+          <button class="btn btn-accent-sm" id="rpPomoStart">Start</button>
+          <button class="btn btn-ghost-sm" id="rpPomoStop" disabled>Stop</button>
+        </div>
+      </div>
+      <div class="pomo-compact-settings">
+        <label>Work <input type="number" id="rpWorkMin" value="25" min="1" max="60" class="pomo-num" /></label>
+        <label>Break <input type="number" id="rpBreakMin" value="5" min="1" max="30" class="pomo-num" /></label>
+      </div>
+    </div>
+
+  </aside>
+
+</div><!-- /workspace -->
+
+<!-- ══════════════════════════════════════════════════════════
+     SETTINGS MODAL
+══════════════════════════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>Settings</span>
+      <button class="icon-btn" id="closeSettingsBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-group">
+        <div class="setting-group-title">DISPLAY</div>
+        <label class="setting-row">
+          <span>Reduce Motion</span>
+          <input type="checkbox" id="reduceMotionToggle" class="toggle-input" />
+          <span class="toggle-switch"></span>
+        </label>
+        <label class="setting-row">
+          <span>High Contrast</span>
+          <input type="checkbox" id="highContrastToggle" class="toggle-input" />
+          <span class="toggle-switch"></span>
+        </label>
+      </div>
+      <div class="setting-group">
+        <div class="setting-group-title">ALERTS</div>
+        <label class="setting-row">
+          <span>Sound on clip (critical)</span>
+          <input type="checkbox" id="soundCriticalToggle" checked class="toggle-input" />
+          <span class="toggle-switch"></span>
+        </label>
+        <label class="setting-row">
+          <span>Sound on warning</span>
+          <input type="checkbox" id="soundWarningToggle" class="toggle-input" />
+          <span class="toggle-switch"></span>
+        </label>
+      </div>
+      <div class="setting-group">
+        <div class="setting-group-title">ABLETON CONNECTION</div>
+        <p class="setting-note">
+          Install <a href="https://github.com/ideoforms/AbletonOSC" target="_blank">AbletonOSC</a>
+          as a Remote Script in Ableton (Preferences → MIDI → Control Surface). The server auto-detects it on UDP 11001.
+        </p>
+        <button class="btn btn-ghost btn-sm" id="resetSessionBtn">Reset session timer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
 </body>
 </html>
