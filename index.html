@@ -1,13 +1,298 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Site</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ableton ADHD Assistant</title>
+  <link rel="stylesheet" href="styles/styles.css" />
 </head>
-<body>
-    hello world!
-    nice
+<body class="dark-mode">
+
+  <!-- ───────── HEADER ───────── -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-icon">🎛️</span>
+        <div class="logo-text">
+          <span class="logo-title">ADHD Mix Assistant</span>
+          <span class="logo-sub">Ableton co-pilot</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="session-timer-wrap" title="Session duration">
+        <span class="stat-label">SESSION</span>
+        <span id="sessionTimer" class="stat-value monospace">00:00:00</span>
+      </div>
+      <div class="bpm-wrap" title="Current BPM">
+        <span class="stat-label">BPM</span>
+        <span id="bpmDisplay" class="stat-value monospace">—</span>
+      </div>
+      <div class="play-state-wrap">
+        <div id="playIndicator" class="play-indicator stopped" title="Playback state">
+          <span id="playIcon">■</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div id="oscStatus" class="osc-badge simulating">
+        <span class="osc-dot"></span>
+        <span id="oscLabel">Simulating</span>
+      </div>
+      <button id="focusModeBtn" class="btn btn-ghost" title="Toggle Focus Mode (hide non-essential panels)">
+        ⚡ Focus Mode
+      </button>
+      <button id="settingsBtn" class="btn btn-ghost" title="Settings">⚙️</button>
+    </div>
+  </header>
+
+  <!-- ───────── MAIN GRID ───────── -->
+  <main class="main-grid">
+
+    <!-- LEFT COLUMN: Meters -->
+    <section class="panel panel-meters" id="metersPanel">
+      <div class="panel-header">
+        <h2 class="panel-title">Level Meters</h2>
+        <div class="panel-actions">
+          <button id="clearAllClipsBtn" class="btn btn-sm btn-danger-ghost">Clear Clips</button>
+        </div>
+      </div>
+
+      <!-- Master meter (always pinned to top) -->
+      <div class="master-meter-wrap">
+        <div class="track-meter master-track" id="meter-master">
+          <div class="track-label">
+            <span class="track-name">MASTER</span>
+            <span class="track-db-value" id="db-master">—</span>
+          </div>
+          <div class="meter-bar-wrap">
+            <div class="meter-bar" id="bar-master">
+              <div class="meter-fill" id="fill-master"></div>
+              <div class="meter-peak-marker" id="peak-master"></div>
+            </div>
+            <div class="meter-bar" id="bar-master-rms">
+              <div class="meter-fill rms-fill" id="fill-master-rms"></div>
+            </div>
+          </div>
+          <div class="clip-latch" id="clip-master" title="Click to reset">CLIP</div>
+        </div>
+      </div>
+
+      <!-- Track meters (dynamic) -->
+      <div class="track-meters-list" id="trackMetersList">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Meter scale -->
+      <div class="meter-scale">
+        <span>0</span><span>-3</span><span>-6</span><span>-12</span><span>-18</span><span>-24</span><span>-36</span><span>-∞</span>
+      </div>
+    </section>
+
+    <!-- CENTER COLUMN: Alerts + Tips -->
+    <section class="panel panel-center">
+
+      <!-- ALERT FEED -->
+      <div class="panel alerts-panel" id="alertsPanel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span id="alertBadge" class="alert-badge hidden">0</span>
+            Live Alerts
+          </h2>
+          <button id="clearAlertsBtn" class="btn btn-sm btn-ghost">Clear</button>
+        </div>
+        <div class="alerts-feed" id="alertsFeed">
+          <div class="empty-state" id="alertsEmpty">
+            <span class="empty-icon">✅</span>
+            <span>No alerts — mix is looking clean!</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CURRENT TIP -->
+      <div class="panel tip-panel" id="tipPanel">
+        <div class="panel-header">
+          <h2 class="panel-title">💡 Current Tip</h2>
+          <button id="nextTipBtn" class="btn btn-sm btn-accent">Next Tip</button>
+        </div>
+        <div class="tip-content" id="tipContent">
+          <div class="tip-title" id="tipTitle">Loading...</div>
+          <div class="tip-body" id="tipBody"></div>
+          <div class="tip-tags" id="tipTags"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: Checklist + Pomodoro + Stats -->
+    <section class="panel panel-right" id="rightPanel">
+
+      <!-- POMODORO -->
+      <div class="panel pomodoro-panel" id="pomodoroPanel">
+        <div class="panel-header">
+          <h2 class="panel-title">🍅 Focus Timer</h2>
+          <div class="pomodoro-phase-badge" id="pomodoroPhaseBadge">Stopped</div>
+        </div>
+        <div class="pomodoro-ring-wrap">
+          <svg class="pomodoro-ring" viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="52" />
+            <circle class="ring-progress" id="pomodoroRingProgress" cx="60" cy="60" r="52"
+              stroke-dasharray="327" stroke-dashoffset="327" />
+          </svg>
+          <div class="pomodoro-center">
+            <div class="pomodoro-time" id="pomodoroTime">25:00</div>
+            <div class="pomodoro-phase-label" id="pomodoroPhaseLabel">WORK</div>
+          </div>
+        </div>
+        <div class="pomodoro-controls">
+          <div class="pomodoro-settings">
+            <label>Work <input type="number" id="workMinutes" value="25" min="1" max="60" class="pomo-input" /></label>
+            <label>Break <input type="number" id="breakMinutes" value="5" min="1" max="30" class="pomo-input" /></label>
+          </div>
+          <div class="pomodoro-btns">
+            <button id="startPomodoroBtn" class="btn btn-accent">Start</button>
+            <button id="stopPomodoroBtn" class="btn btn-ghost" disabled>Stop</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SESSION CHECKLIST -->
+      <div class="panel checklist-panel" id="checklistPanel">
+        <div class="panel-header">
+          <h2 class="panel-title">✅ Session Checklist</h2>
+          <button id="resetChecklistBtn" class="btn btn-sm btn-ghost">Reset</button>
+        </div>
+        <ul class="checklist" id="checklist">
+          <li class="check-item" data-id="tracks-named">
+            <button class="check-btn" aria-label="Toggle"></button>
+            <div class="check-content">
+              <span class="check-title">Name & color all tracks</span>
+              <span class="check-hint">Reduces cognitive load</span>
+            </div>
+          </li>
+          <li class="check-item" data-id="reference-loaded">
+            <button class="check-btn" aria-label="Toggle"></button>
+            <div class="check-content">
+              <span class="check-title">Load a reference track</span>
+              <span class="check-hint">A/B against a professional mix</span>
+            </div>
+          </li>
+          <li class="check-item" data-id="gain-staging">
+            <button class="check-btn" aria-label="Toggle"></button>
+            <div class="check-content">
+              <span class="check-title">Check gain staging (~-18 RMS)</span>
+              <span class="check-hint">Every track before FX chains</span>
+            </div>
+          </li>
+          <li class="check-item" data-id="high-pass">
+            <button class="check-btn" aria-label="Toggle"></button>
+            <div class="check-content">
+              <span class="check-title">High-pass non-bass tracks</span>
+              <span class="check-hint">Cut below 60–100 Hz</span>
+            </div>
+          </li>
+          <li class="check-item" data-id="mono-check">
+            <button class="check-btn" aria-label="Toggle"></button>
+            <div class="check-content">
+              <span class="check-title">Mono compatibility check</span>
+              <span class="check-hint">Especially low end</span>
+            </div>
+          </li>
+          <li class="check-item" data-id="master-limiter">
+            <button class="check-btn" aria-label="Toggle"></button>
+            <div class="check-content">
+              <span class="check-title">Master limiter set up</span>
+              <span class="check-hint">Ceiling at -0.1 dBFS</span>
+            </div>
+          </li>
+          <li class="check-item" data-id="saved">
+            <button class="check-btn" aria-label="Toggle"></button>
+            <div class="check-content">
+              <span class="check-title">Project saved / backed up</span>
+              <span class="check-hint">Ctrl+S is your friend</span>
+            </div>
+          </li>
+          <li class="check-item" data-id="ear-break">
+            <button class="check-btn" aria-label="Toggle"></button>
+            <div class="check-content">
+              <span class="check-title">Ear break taken</span>
+              <span class="check-hint">Step away 10 min every hour</span>
+            </div>
+          </li>
+        </ul>
+        <div class="checklist-progress">
+          <div class="checklist-progress-bar">
+            <div class="checklist-progress-fill" id="checklistFill"></div>
+          </div>
+          <span id="checklistCount">0/8 done</span>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ───────── SETTINGS MODAL ───────── -->
+  <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-label="Settings" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button id="closeSettingsBtn" class="btn btn-ghost">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <h3>Appearance</h3>
+          <label class="setting-row">
+            <span>Dark Mode</span>
+            <input type="checkbox" id="darkModeToggle" checked class="toggle-input" />
+            <span class="toggle-switch"></span>
+          </label>
+          <label class="setting-row">
+            <span>High Contrast</span>
+            <input type="checkbox" id="highContrastToggle" class="toggle-input" />
+            <span class="toggle-switch"></span>
+          </label>
+          <label class="setting-row">
+            <span>Reduce Motion</span>
+            <input type="checkbox" id="reduceMotionToggle" class="toggle-input" />
+            <span class="toggle-switch"></span>
+          </label>
+        </div>
+        <div class="setting-group">
+          <h3>Alerts</h3>
+          <label class="setting-row">
+            <span>Sound Alerts (critical)</span>
+            <input type="checkbox" id="soundAlertsToggle" checked class="toggle-input" />
+            <span class="toggle-switch"></span>
+          </label>
+          <label class="setting-row">
+            <span>Sound Alerts (warnings)</span>
+            <input type="checkbox" id="soundWarningsToggle" class="toggle-input" />
+            <span class="toggle-switch"></span>
+          </label>
+          <label class="setting-row">
+            <span>Max alerts in feed</span>
+            <input type="number" id="maxAlerts" value="20" min="5" max="100" class="text-input" />
+          </label>
+        </div>
+        <div class="setting-group">
+          <h3>Connection</h3>
+          <p class="setting-note">
+            For live Ableton data, install
+            <a href="https://github.com/ideoforms/AbletonOSC" target="_blank" rel="noopener">AbletonOSC</a>
+            as an Ableton Remote Script. This assistant will auto-detect it on UDP port 11001.
+          </p>
+          <button id="resetSessionBtn" class="btn btn-ghost">Reset Session Timer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────── AUDIO CONTEXT (for notification sounds) ───────── -->
+  <div id="audioCtxInit" style="display:none"></div>
+
+  <script src="app.js"></script>
 </body>
 </html>
